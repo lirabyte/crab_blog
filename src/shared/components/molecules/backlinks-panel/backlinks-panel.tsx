@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { GitBranch } from "lucide-react";
-import { PillarBadge } from "@/shared/components/atoms/pillar-badge/pillar-badge";
-import { TemplateBadge } from "@/shared/components/atoms/template-badge/template-badge";
 import type { BacklinkRef } from "@/shared/types/content.types";
 import { formatDatePtBr } from "@/shared/utils/date.utils";
 
@@ -43,13 +41,9 @@ export function BacklinksPanel({
                     href={ref.href}
                     className="block rounded-sm border border-border-subtle bg-bg-elevated p-3 transition-colors hover:border-border-strong"
                   >
-                    <div className="mb-1.5 flex items-center gap-1.5">
-                      <PillarBadge pillar={ref.pillar} />
-                      <TemplateBadge template={ref.template} />
-                      <span className="ml-auto text-[11px] text-text-muted">
-                        {formatDatePtBr(ref.publishedAt)}
-                      </span>
-                    </div>
+                    <span className="mb-1 block text-[11px] text-text-muted">
+                      {formatDatePtBr(ref.publishedAt)}
+                    </span>
                     <p className="text-sm font-medium text-title-card transition-colors hover:text-title-card-hover">
                       {ref.title}
                     </p>
@@ -72,13 +66,9 @@ export function BacklinksPanel({
                     href={ref.href}
                     className="block rounded-sm border border-border-subtle bg-bg-elevated p-3 transition-colors hover:border-border-strong"
                   >
-                    <div className="mb-1.5 flex items-center gap-1.5">
-                      <PillarBadge pillar={ref.pillar} />
-                      <TemplateBadge template={ref.template} />
-                      <span className="ml-auto text-[11px] text-text-muted">
-                        {formatDatePtBr(ref.publishedAt)}
-                      </span>
-                    </div>
+                    <span className="mb-1 block text-[11px] text-text-muted">
+                      {formatDatePtBr(ref.publishedAt)}
+                    </span>
                     <p className="text-sm font-medium text-title-card transition-colors hover:text-title-card-hover">
                       {ref.title}
                     </p>

@@ -30,11 +30,7 @@ export function generateRssXml(items: unknown, rawSiteUrl: unknown): string {
     .map((item) => {
       const link = `${siteUrl}${item.href}`;
       const pubDate = new Date(`${item.frontmatter.publishedAt}T12:00:00Z`).toUTCString();
-      const categories = [
-        item.frontmatter.pillar,
-        item.frontmatter.template,
-        ...item.frontmatter.tags,
-      ]
+      const categories = item.frontmatter.tags
         .map((cat) => `<category>${escapeXml(cat)}</category>`)
         .join("");
 

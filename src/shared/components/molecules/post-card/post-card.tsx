@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { PillarBadge } from "@/shared/components/atoms/pillar-badge/pillar-badge";
 import { TagPill } from "@/shared/components/atoms/tag-pill/tag-pill";
-import { TemplateBadge } from "@/shared/components/atoms/template-badge/template-badge";
 import type { ContentItem } from "@/shared/types/content.types";
 import { formatDatePtBr } from "@/shared/utils/date.utils";
 
 export interface PostCardProps {
   item: ContentItem;
+  activeTag?: string;
 }
 
-export function PostCard({ item }: PostCardProps) {
+export function PostCard({ item, activeTag }: PostCardProps) {
   return (
     <article className="group rounded-sm border border-border-subtle bg-bg-surface/60 p-5 transition-colors hover:border-border-strong hover:bg-bg-surface">
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -20,8 +19,6 @@ export function PostCard({ item }: PostCardProps) {
         >
           {formatDatePtBr(item.frontmatter.publishedAt)}
         </time>
-        <PillarBadge pillar={item.frontmatter.pillar} />
-        <TemplateBadge template={item.frontmatter.template} />
         {item.frontmatter.draft ? (
           <span className="rounded-sm border border-border-strong bg-bg-elevated px-2 py-0.5 text-[11px] uppercase tracking-wider text-text-muted">
             Draft
@@ -45,7 +42,12 @@ export function PostCard({ item }: PostCardProps) {
 
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
         {item.frontmatter.tags.slice(0, 5).map((tag) => (
-          <TagPill key={tag} tag={tag} href={`/?tag=${tag}`} />
+          <TagPill
+            key={tag}
+            tag={tag}
+            href={`/tags/${tag}`}
+            active={activeTag === tag}
+          />
         ))}
       </div>
     </article>

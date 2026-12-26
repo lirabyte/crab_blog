@@ -12,12 +12,6 @@ export const CONTENT_LIMITS = {
   TAGS_MIN: 1,
   TAGS_MAX: 12,
   RELATED_MAX: 20,
-  ROOT_CAUSE_MIN: 4,
-  ROOT_CAUSE_MAX: 200,
-  TARGET_ENV_MIN: 2,
-  TARGET_ENV_MAX: 120,
-  CATEGORY_MIN: 2,
-  CATEGORY_MAX: 120,
   QUERY_MAX: 120,
   LIMIT_MIN: 1,
   LIMIT_MAX: 100,
@@ -28,7 +22,6 @@ export const CONTENT_LIMITS = {
   XML_MAX_CHARS: 100_000,
 } as const;
 
-export const PILLARS = ["dev", "devops", "cybersec", "arquitetura"] as const;
 export const TEMPLATES = [
   "deep-dive",
   "post-mortem",
@@ -37,7 +30,6 @@ export const TEMPLATES = [
 ] as const;
 export const LOCALES = ["pt-br", "en"] as const;
 
-export const PillarSchema = z.enum(PILLARS);
 export const TemplateSchema = z.enum(TEMPLATES);
 export const LocaleSchema = z.enum(LOCALES);
 
@@ -104,7 +96,6 @@ const BaseFrontmatterSchema = z.object({
     .max(CONTENT_LIMITS.SUMMARY_MAX),
   publishedAt: IsoDateSchema,
   updatedAt: IsoDateSchema.optional(),
-  pillar: PillarSchema,
   tags: z
     .array(TagSchema)
     .min(CONTENT_LIMITS.TAGS_MIN)
@@ -115,49 +106,7 @@ const BaseFrontmatterSchema = z.object({
   related: z.array(SlugSchema).max(CONTENT_LIMITS.RELATED_MAX).default([]),
 });
 
-const RawFrontmatterUnionSchema = z.discriminatedUnion("template", [
-  BaseFrontmatterSchema.extend({
-    template: z.literal("deep-dive"),
-    level: z
-      .enum(["fundamentos", "intermediario", "avancado"])
-      .default("intermediario"),
-  }),
-  BaseFrontmatterSchema.extend({
-    template: z.literal("post-mortem"),
-    incidentSeverity: z
-      .enum(["baixa", "media", "alta", "critica"])
-      .optional(),
-    rootCause: z
-      .string()
-      .trim()
-      .min(CONTENT_LIMITS.ROOT_CAUSE_MIN)
-      .max(CONTENT_LIMITS.ROOT_CAUSE_MAX)
-      .optional(),
-  }),
-  BaseFrontmatterSchema.extend({
-    template: z.literal("writeup"),
-    targetEnvironment: z
-      .string()
-      .trim()
-      .min(CONTENT_LIMITS.TARGET_ENV_MIN)
-      .max(CONTENT_LIMITS.TARGET_ENV_MAX)
-      .optional(),
-    category: z
-      .string()
-      .trim()
-      .min(CONTENT_LIMITS.CATEGORY_MIN)
-      .max(CONTENT_LIMITS.CATEGORY_MAX)
-      .optional(),
-  }),
-  BaseFrontmatterSchema.extend({
-    template: z.literal("rfc-adr"),
-    decisionStatus: z
-      .enum(["proposto", "aceito", "substituido"])
-      .default("aceito"),
-  }),
-]);
-
-export const ContentFrontmatterSchema = RawFrontmatterUnionSchema.superRefine(
+export const ContentFrontmatterSchema = BaseFrontmatterSchema.superRefine(
   (data, ctx) => {
     if (data.updatedAt && data.updatedAt < data.publishedAt) {
       ctx.addIssue({
@@ -170,8 +119,6 @@ export const ContentFrontmatterSchema = RawFrontmatterUnionSchema.superRefine(
 );
 
 export const CatalogFilterSchema = z.object({
-  pillar: PillarSchema.optional(),
-  template: TemplateSchema.optional(),
   tag: TagSchema.optional(),
   query: z.string().trim().max(CONTENT_LIMITS.QUERY_MAX).optional(),
   limit: z
@@ -188,8 +135,7 @@ export const ScaffoldInputSchema = z.object({
     .trim()
     .min(CONTENT_LIMITS.TITLE_MIN)
     .max(CONTENT_LIMITS.TITLE_MAX),
-  template: TemplateSchema,
-  pillar: PillarSchema,
+  template: TemplateSchema.default("deep-dive"),
   tags: z
     .array(TagSchema)
     .min(CONTENT_LIMITS.TAGS_MIN)

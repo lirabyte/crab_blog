@@ -110,8 +110,6 @@ function attachBacklinks(items: ContentItem[]): ContentItem[] {
       const ref: BacklinkRef = {
         slug: source.slug,
         title: source.frontmatter.title,
-        pillar: source.frontmatter.pillar,
-        template: source.frontmatter.template,
         publishedAt: source.frontmatter.publishedAt,
         href: source.href,
       };
@@ -180,12 +178,6 @@ export function filterContentItems(
   const normalizedQuery = filter.query?.toLowerCase();
 
   let result = (items as ContentItem[]).filter((item) => {
-    if (filter.pillar && item.frontmatter.pillar !== filter.pillar) {
-      return false;
-    }
-    if (filter.template && item.frontmatter.template !== filter.template) {
-      return false;
-    }
     if (filter.tag && !item.frontmatter.tags.includes(filter.tag)) {
       return false;
     }
@@ -193,8 +185,6 @@ export function filterContentItems(
       const haystack = [
         item.frontmatter.title,
         item.frontmatter.summary,
-        item.frontmatter.pillar,
-        item.frontmatter.template,
         ...item.frontmatter.tags,
         ...item.headings.map((h) => h.text),
       ]

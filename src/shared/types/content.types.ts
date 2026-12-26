@@ -3,13 +3,11 @@ import type {
   CatalogFilterSchema,
   ContentFrontmatterSchema,
   LocaleSchema,
-  PillarSchema,
   ScaffoldInputSchema,
   TemplateSchema,
 } from "@/shared/schemas/content.schema";
 
-export type ContentPillar = z.infer<typeof PillarSchema>;
-export type ContentTemplate = z.infer<typeof TemplateSchema>;
+export type ScaffoldTemplate = z.infer<typeof TemplateSchema>;
 export type ContentLocale = z.infer<typeof LocaleSchema>;
 export type ContentFrontmatter = z.infer<typeof ContentFrontmatterSchema>;
 export type CatalogFilter = z.infer<typeof CatalogFilterSchema>;
@@ -24,8 +22,6 @@ export interface HeadingItem {
 export interface BacklinkRef {
   slug: string;
   title: string;
-  pillar: ContentPillar;
-  template: ContentTemplate;
   publishedAt: string;
   href: string;
 }

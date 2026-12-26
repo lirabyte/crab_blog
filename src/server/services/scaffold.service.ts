@@ -62,7 +62,6 @@ export function buildContentFileFromTemplate(
   const rendered = rawTemplate
     .replaceAll("{{TITLE}}", input.title.replaceAll('"', '\\"'))
     .replaceAll("{{PUBLISHED_AT}}", publishedAt)
-    .replaceAll("{{PILLAR}}", input.pillar)
     .replaceAll("{{TAGS}}", formattedTags);
 
   const parsedCheck = matter(rendered);

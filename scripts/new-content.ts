@@ -20,9 +20,9 @@ function parseCliArgs(argv: string[]): Record<string, string> {
 function main(): void {
   const args = parseCliArgs(process.argv.slice(2));
 
-  if (!args.title || !args.template || !args.pillar) {
+  if (!args.title) {
     console.error(
-      'Uso: yarn content:new --template <deep-dive|post-mortem|writeup|rfc-adr> --pillar <dev|devops|cybersec|arquitetura> --title "Título do Artigo" [--tags "tag1,tag2"]',
+      'Uso: yarn content:new --title "Título do Artigo" [--template <deep-dive|post-mortem|writeup|rfc-adr>] [--tags "tag1,tag2"]',
     );
     process.exit(1);
   }
@@ -37,7 +37,6 @@ function main(): void {
   const created = writeNewContent({
     title: args.title,
     template: args.template,
-    pillar: args.pillar,
     tags,
     publishedAt: args.date,
   });
