@@ -1,26 +1,27 @@
-# ADR-0002: Portabilidade com Markdown/GFM Canônico sobre JSX Acoplado
+# ADR-0002: Portabilidade com Markdown/GFM Canônico
 
 Status: accepted
-Date: 2026-12-22
+Date: 2026-12-26
 
 ## Contexto
 
-Um dos pilares do `crab_blog` é a capacidade de **exportar conhecimento** com facilidade para outras plataformas e ferramentas (Obsidian, GitHub, Dev.to, LinkedIn, arquivos locais ou migrações futuras de engine) sem precisar reescrever artigos antigos.
+Um dos princípios do `crab_blog` é manter os artigos legíveis e portáveis para outras plataformas (GitHub, Obsidian, editores locais ou futuras migrações) sem depender de tags JSX acopladas ao código do site.
 
 ## Decisão
 
-Adotar **GitHub-Flavored Markdown (GFM) canônico** como formato padrão de autoria nos arquivos `.mdx`:
+Adotar **GitHub-Flavored Markdown (GFM) canônico** nos arquivos `content/posts/*.mdx`, compilados pelo `@mdx-js/mdx` em modo **`format: "md"`**:
 
-- Alertas semânticos usando sintaxe padrão GitHub (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`) processados por `rehype-github-alerts`.
-- Diagramas técnicos usando cercas padrão ```` ```mermaid ```` transformadas em build-time por um plugin Rehype dedicado (`rehype-mermaid.service.ts`), renderizando no cliente com sincronia de tema.
-- Blocos de código com metadados padrão (`title="..."`, highlight de linhas) processados por `rehype-pretty-code` + `shiki`.
-- Componentes `<JSX />` dentro de `.mdx` são estritamente opcionais e reservados apenas a demos interativas pontuais.
+- **Comentários HTML (`<!-- ... -->`) e texto técnico (`<slug>`, `{chave}`)**: aceitos nativamente sem erros de parser JSX.
+- **Alertas semânticos GitHub**: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` e `> [!CAUTION]` via `rehype-github-alerts`.
+- **Diagramas Mermaid**: cercas padrão ```` ```mermaid ```` transformadas em build-time por `rehype-mermaid.service.ts` e renderizadas no cliente acompanhando o tema.
+- **Blocos de código**: syntax highlighting dual-theme com título via `rehype-pretty-code` + `shiki`.
+- **Imagens em Markdown puro**: `![alt](/images/posts/arquivo.png "Legenda")` renderizadas pelo componente `ArticleImage` com legenda automática e zoom em tela cheia.
 
 ## Alternativas Descartadas
 
-- **MDX fortemente acoplado a tags JSX customizadas (`<Callout>`, `<Terminal>`, `<Mermaid chart="..." />`)**: Quebra a leitura em visualizadores padrão (GitHub/Obsidian) e exige parsers de limpeza para republicação em outras plataformas.
+- **MDX acoplado a componentes JSX customizados (`<Callout>`, `<Mermaid />`)**: quebra a leitura fora do site e introduz falhas de parse com caracteres comuns em textos técnicos (`<`, `>`, `{`, `<!--`).
 
 ## Consequências
 
-- **Positivas**: Todo artigo permanece legível em qualquer editor Markdown e exportável com 1 clique (botão *"Copiar Markdown"* na interface), preservando o valor do conteúdo por décadas.
-- **Trade-offs**: Recursos visuais muito específicos precisam ser expressos via plugins Remark/Rehype sobre sintaxe padrão em vez de tags JSX arbitrárias.
+- **Positivas**: artigos 100% legíveis em qualquer visualizador Markdown, botão *"Copiar Markdown"* direto da fonte original e zero atrito ao escrever.
+- **Trade-offs**: recursos visuais especiais precisam ser expressos por plugins Remark/Rehype sobre sintaxe Markdown padrão.
