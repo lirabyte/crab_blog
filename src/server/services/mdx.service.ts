@@ -28,6 +28,7 @@ export async function compileMdxContent(
 
   const compiled = await evaluate(validSource, {
     ...runtime,
+    format: "md",
     remarkPlugins: [remarkGfm],
     rehypePlugins: [
       rehypeGithubAlerts,
