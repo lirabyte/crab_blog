@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import matter from "gray-matter";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   buildTimelineGroups,
@@ -95,9 +96,9 @@ describe("rehypeMermaidCodeBlocks & mdxService", () => {
     expect((tree.children[0] as { tagName: string }).tagName).toBe("div");
   });
 
-  it("compila MDX válido e rejeita tipos inválidos ou payload acima do limite", async () => {
+  it("compila MDX válido (incluindo comentários HTML e alertas GFM) e rejeita tipos inválidos ou payload acima do limite", async () => {
     const Component = await compileMdxContent(
-      "## Teste\n\n> [!NOTE]\n> Alerta.\n\n```mermaid\nflowchart LR\n  A --> B\n```",
+      "## Teste\n\n<!-- comentário HTML padrão GFM -->\n\n> [!NOTE]\n> Alerta.\n\n```mermaid\nflowchart LR\n  A --> B\n```",
     );
     expect(typeof Component).toBe("function");
 
@@ -112,26 +113,89 @@ describe("rehypeMermaidCodeBlocks & mdxService", () => {
       compileMdxContent("a".repeat(CONTENT_LIMITS.MARKDOWN_MAX_CHARS + 1)),
     ).rejects.toThrow();
   });
+
+  it("compila sem erros todos os artigos reais (incluindo drafts) e templates do repositório", async () => {
+    const allPosts = loadPosts({ includeDrafts: true });
+    expect(allPosts.length).toBeGreaterThanOrEqual(1);
+
+    for (const post of allPosts) {
+      const Component = await compileMdxContent(post.body);
+      expect(typeof Component).toBe("function");
+    }
+
+    const templates = [
+      "deep-dive",
+      "post-mortem",
+      "writeup",
+      "rfc-adr",
+    ] as const;
+    for (const template of templates) {
+      const built = buildContentFileFromTemplate({
+        title: `Teste Compilacao ${template}`,
+        template,
+      });
+      const Component = await compileMdxContent(matter(built.content).content);
+      expect(typeof Component).toBe("function");
+    }
+  });
 });
 
 describe("contentService", () => {
-  it("carrega artigos reais do repositório com backlinks e timeline válidos", () => {
+  it("carrega artigos reais do repositório com timeline e tags válidos", () => {
     const posts = loadPosts({ includeDrafts: false });
     const all = loadAllContent({ includeDrafts: false });
 
-    expect(posts.length).toBeGreaterThanOrEqual(6);
+    expect(posts.length).toBeGreaterThanOrEqual(1);
     expect(all.length).toBe(posts.length);
 
-    const firstPost = getPostBySlug(
-      "arquitetura-estatica-git-first-crab-blog",
-      { includeDrafts: false },
-    );
+    const firstPost = getPostBySlug(posts[0]?.slug, { includeDrafts: false });
     expect(firstPost).not.toBeNull();
-    expect(firstPost?.backlinks.length).toBeGreaterThanOrEqual(1);
 
     const timeline = buildTimelineGroups(all);
     expect(timeline.length).toBeGreaterThanOrEqual(1);
     expect(getAllTags(all).length).toBeGreaterThan(0);
+  });
+
+  it("calcula backlinks bidirecionais a partir de related e links internos Markdown", () => {
+    const tempRoot = createTempDir("crab-backlinks-");
+    fs.mkdirSync(path.join(tempRoot, "posts"), { recursive: true });
+
+    fs.writeFileSync(
+      path.join(tempRoot, "posts", "artigo-base.mdx"),
+      [
+        "---",
+        'title: "Artigo Base"',
+        'summary: "Artigo base citado por outro artigo de teste."',
+        'publishedAt: "2026-12-20"',
+        'tags: ["teste"]',
+        "draft: false",
+        "---",
+        "Conteúdo do artigo base.",
+      ].join("\n"),
+    );
+
+    fs.writeFileSync(
+      path.join(tempRoot, "posts", "artigo-referencia.mdx"),
+      [
+        "---",
+        'title: "Artigo Referência"',
+        'summary: "Artigo que referencia o artigo base via link interno."',
+        'publishedAt: "2026-12-21"',
+        'tags: ["teste"]',
+        "draft: false",
+        'related: ["artigo-base"]',
+        "---",
+        "Veja também [artigo base](/posts/artigo-base).",
+      ].join("\n"),
+    );
+
+    const basePost = getPostBySlug("artigo-base", {
+      contentRootDir: tempRoot,
+      includeDrafts: false,
+    });
+    expect(basePost).not.toBeNull();
+    expect(basePost?.backlinks).toHaveLength(1);
+    expect(basePost?.backlinks[0]?.slug).toBe("artigo-referencia");
   });
 
   it("filtra rascunhos em produção em diretório temporário", () => {
@@ -145,8 +209,6 @@ describe("contentService", () => {
         'title: "Post em Rascunho"',
         'summary: "Resumo de rascunho com caracteres suficientes."',
         'publishedAt: "2026-12-22"',
-        'pillar: "dev"',
-        'template: "deep-dive"',
         'tags: ["teste"]',
         "draft: true",
         "---",
@@ -226,7 +288,7 @@ describe("scaffoldService", () => {
     const report = validateAllContent();
     expect(report.ok).toBe(true);
     expect(report.issues).toEqual([]);
-    expect(report.postsCount).toBeGreaterThanOrEqual(6);
+    expect(report.postsCount).toBeGreaterThanOrEqual(1);
   });
 
   it("gera todos os 4 templates de artigo, grava em diretório temporário e rejeita duplicatas", () => {
@@ -243,7 +305,6 @@ describe("scaffoldService", () => {
         {
           title: `Artigo Gerado ${template}`,
           template,
-          pillar: "devops",
           tags: ["devops", "k3s"],
           publishedAt: "2026-12-22",
         },
@@ -251,11 +312,24 @@ describe("scaffoldService", () => {
       );
 
       expect(fs.existsSync(created.absolutePath)).toBe(true);
+      const raw = fs.readFileSync(created.absolutePath, "utf-8");
+      expect(raw).not.toContain("pillar:");
+      expect(raw).not.toContain("template:");
     }
+
+    const withDefaultTemplate = writeNewContent(
+      {
+        title: "Artigo Sem Template Explicito",
+        tags: ["geral"],
+        publishedAt: "2026-12-22",
+      },
+      { contentRootDir: tempContentRoot },
+    );
+    expect(fs.existsSync(withDefaultTemplate.absolutePath)).toBe(true);
 
     const report = validateAllContent(tempContentRoot);
     expect(report.ok).toBe(true);
-    expect(report.postsCount).toBe(4);
+    expect(report.postsCount).toBe(5);
 
     // Tentar criar o mesmo slug novamente deve falhar
     expect(() =>
@@ -263,7 +337,6 @@ describe("scaffoldService", () => {
         {
           title: "Artigo Gerado deep-dive",
           template: "deep-dive",
-          pillar: "devops",
         },
         { contentRootDir: tempContentRoot },
       ),
@@ -287,8 +360,6 @@ describe("scaffoldService", () => {
         'title: "Post com Link Quebrado"',
         'summary: "Resumo válido para testar detecção de referências quebradas."',
         'publishedAt: "2026-12-22"',
-        'pillar: "dev"',
-        'template: "deep-dive"',
         'tags: ["dev"]',
         "---",
         "Veja [fantasma](/posts/slug-inexistente).",

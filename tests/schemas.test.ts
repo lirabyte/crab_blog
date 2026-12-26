@@ -15,8 +15,6 @@ function makeValidFrontmatter(overrides: Record<string, unknown> = {}) {
     title: "Guia Completo de Hardening",
     summary: "Resumo tecnico detalhado com mais de dez caracteres para testes.",
     publishedAt: "2026-12-22",
-    pillar: "cybersec",
-    template: "deep-dive",
     tags: ["cybersec", "linux"],
     ...overrides,
   };
@@ -102,40 +100,11 @@ describe("SlugSchema & TagSchema", () => {
 });
 
 describe("ContentFrontmatterSchema", () => {
-  it("valida todos os 4 templates de artigo com campos específicos", () => {
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({ template: "deep-dive", level: "avancado" }),
-      ).success,
-    ).toBe(true);
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({
-          template: "post-mortem",
-          incidentSeverity: "alta",
-          rootCause: "Configuração ausente",
-        }),
-      ).success,
-    ).toBe(true);
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({
-          template: "writeup",
-          targetEnvironment: "Lab k3s",
-          category: "Container Security",
-        }),
-      ).success,
-    ).toBe(true);
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({ template: "rfc-adr", decisionStatus: "proposto" }),
-      ).success,
-    ).toBe(true);
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({ template: "til" }),
-      ).success,
-    ).toBe(false);
+  it("valida frontmatter enxuto com defaults de draft, locale e related", () => {
+    const parsed = ContentFrontmatterSchema.parse(makeValidFrontmatter());
+    expect(parsed.draft).toBe(false);
+    expect(parsed.locale).toBe("pt-br");
+    expect(parsed.related).toEqual([]);
   });
 
   it("rejeita ausência total de dados e tipos errados na raiz", () => {
@@ -221,17 +190,14 @@ describe("ContentFrontmatterSchema", () => {
     ).toBe(false);
   });
 
-  it("rejeita tipos errados em draft, pillar, template e updatedAt anterior a publishedAt", () => {
+  it("rejeita tipos errados em draft, locale e updatedAt anterior a publishedAt", () => {
     for (const badDraft of ["true", "false", 1, 0, null, {}, []]) {
       expect(
         ContentFrontmatterSchema.safeParse(makeValidFrontmatter({ draft: badDraft })).success,
       ).toBe(false);
     }
     expect(
-      ContentFrontmatterSchema.safeParse(makeValidFrontmatter({ pillar: "invalido" })).success,
-    ).toBe(false);
-    expect(
-      ContentFrontmatterSchema.safeParse(makeValidFrontmatter({ template: "invalido" })).success,
+      ContentFrontmatterSchema.safeParse(makeValidFrontmatter({ locale: "es" })).success,
     ).toBe(false);
     expect(
       ContentFrontmatterSchema.safeParse(
@@ -288,12 +254,18 @@ describe("CatalogFilterSchema & ScaffoldInputSchema", () => {
     }
   });
 
-  it("valida ScaffoldInputSchema e rejeita entradas inválidas", () => {
+  it("valida ScaffoldInputSchema com template padrão e rejeita entradas inválidas", () => {
+    const withDefaults = ScaffoldInputSchema.parse({
+      title: "Novo Artigo Técnico",
+    });
+    expect(withDefaults.template).toBe("deep-dive");
+    expect(withDefaults.tags).toEqual(["aprendizado"]);
+
     expect(
       ScaffoldInputSchema.safeParse({
         title: "Novo Artigo Técnico",
         template: "writeup",
-        pillar: "cybersec",
+        tags: ["cybersec"],
       }).success,
     ).toBe(true);
 
@@ -305,7 +277,6 @@ describe("CatalogFilterSchema & ScaffoldInputSchema", () => {
       ScaffoldInputSchema.safeParse({
         title: "Novo Artigo Técnico",
         template: "til",
-        pillar: "cybersec",
       }).success,
     ).toBe(false);
   });
