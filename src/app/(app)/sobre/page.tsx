@@ -28,7 +28,7 @@ export default function SobrePage() {
           de revisão sempre acessível.
         </p>
 
-        <h2>Pilares de Estudo e Publicação</h2>
+        <h2>Temas de Estudo e Publicação</h2>
         <ul>
           <li>
             <strong>Dev</strong>: Engenharia de software, arquitetura limpa,
@@ -52,17 +52,19 @@ export default function SobrePage() {
         <p>
           Todo artigo é escrito em <strong>Markdown/GFM canônico</strong>{" "}
           versionado no Git, compilado estaticamente (<code>output: &quot;export&quot;</code>)
-          com Next.js para rodar leve em servidor estático (Nginx/Caddy) e
-          preparado para evoluir comentários e reações nativos com{" "}
-          <strong>Prisma + PostgreSQL</strong> na Fase 2.
+          com Next.js e publicado automaticamente no{" "}
+          <strong>GitHub Pages</strong>, com comentários integrados via{" "}
+          <strong>Giscus (GitHub Discussions)</strong> — sem banco de dados e
+          sem servidor Node.js em produção.
         </p>
 
         <p>
           Explore a{" "}
           <Link href="/timeline">linha do tempo cronológica</Link> ou comece
           pelo artigo{" "}
-          <Link href="/posts/arquitetura-estatica-git-first-crab-blog">
-            Por que comecei o crab_blog sem banco de dados
+          <Link href="/posts/criando-meu-blog-explicando-arquitetura-e-decisoes-no-meio-do-processo">
+            Criando meu Blog: explicando arquitetura e decisões no meio do
+            processo
           </Link>
           .
         </p>

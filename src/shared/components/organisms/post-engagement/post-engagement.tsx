@@ -9,10 +9,8 @@ export interface PostEngagementProps {
 }
 
 /**
- * Fronteira isolada de engajamento da comunidade (ADR-0001).
- * - Fase 1: Comentários via Giscus (GitHub Discussions), sem banco de dados.
- * - Fase 2: Substituir/estender este organismo consumindo endpoints
- *   `src/app/api/engagement -> engagementController -> engagementService -> Prisma + PostgreSQL`.
+ * Seção de comentários por artigo via Giscus (GitHub Discussions),
+ * mantendo o blog 100% estático e sem banco de dados (ADR-0001).
  */
 export function PostEngagement({ slug }: PostEngagementProps) {
   const { resolvedTheme } = useTheme();
@@ -57,8 +55,8 @@ export function PostEngagement({ slug }: PostEngagementProps) {
       ) : (
         <div className="rounded-sm border border-dashed border-border-strong bg-bg-elevated/60 p-4 text-xs text-text-secondary">
           <p>
-            Comentários via <strong>Giscus</strong> prontos para ativação:
-            configure{" "}
+            Comentários via <strong>Giscus</strong> (GitHub Discussions) prontos
+            para ativação: configure{" "}
             <code className="font-mono text-text-primary">
               NEXT_PUBLIC_GISCUS_REPO
             </code>
@@ -70,11 +68,8 @@ export function PostEngagement({ slug }: PostEngagementProps) {
             <code className="font-mono text-text-primary">
               NEXT_PUBLIC_GISCUS_CATEGORY_ID
             </code>{" "}
-            no <code className="font-mono text-text-primary">.env.local</code>.
-          </p>
-          <p className="mt-2 text-text-muted">
-            Fronteira isolada preparada para migrar comentários e reações
-            nativos com Prisma + PostgreSQL na Fase 2.
+            no <code className="font-mono text-text-primary">.env.local</code>{" "}
+            (ou nas variáveis do GitHub Actions em produção).
           </p>
         </div>
       )}

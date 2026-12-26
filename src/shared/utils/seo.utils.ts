@@ -85,8 +85,8 @@ export function buildArticleJsonLd(
     },
     author: {
       "@type": "Person",
-      name: "0x6c67dead",
-      url: "https://github.com/0x6c67dead",
+      name: "lirabyte",
+      url: "https://github.com/lirabyte",
     },
     publisher: {
       "@type": "Person",

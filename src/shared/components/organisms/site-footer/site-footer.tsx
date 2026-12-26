@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="space-y-1">
           <p className="inline-flex items-center gap-2 font-medium text-text-secondary">
-            <CrabLogo className="h-4 w-4 text-accent-primary" />
+            <CrabLogo className="h-6 w-6 shrink-0 text-accent-primary" />
             <span>crab_blog · Dev · DevOps · Cybersegurança</span>
           </p>
           <p>
@@ -28,7 +28,7 @@ export function SiteFooter() {
             Sobre
           </Link>
           <a
-            href="https://github.com/0x6c67dead"
+            href="https://github.com/lirabyte"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 hover:text-text-primary"

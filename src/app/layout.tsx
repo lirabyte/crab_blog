@@ -39,12 +39,22 @@ export const metadata: Metadata = {
     title: "crab_blog — Dev, DevOps & Cybersegurança",
     description:
       "Caderno público de engenharia, cronologia de aprendizado, post-mortems, write-ups de cybersegurança e decisões arquiteturais.",
+    images: [
+      {
+        url: "/images/og-cover.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "crab_blog — Caderno Público de Engenharia",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "crab_blog — Dev, DevOps & Cybersegurança",
     description:
       "Caderno público de engenharia, cronologia de aprendizado, post-mortems, write-ups de cybersegurança e decisões arquiteturais.",
+    images: ["/images/og-cover.jpg"],
   },
   robots: {
     index: true,

@@ -48,11 +48,21 @@ export async function generateMetadata({
       publishedTime: post.frontmatter.publishedAt,
       modifiedTime: post.frontmatter.updatedAt ?? post.frontmatter.publishedAt,
       tags: post.frontmatter.tags,
+      images: [
+        {
+          url: "/images/og-cover.jpg",
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: "crab_blog — Caderno Público de Engenharia",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: post.frontmatter.title,
       description: post.frontmatter.summary,
+      images: ["/images/og-cover.jpg"],
     },
   };
 }
@@ -75,8 +85,6 @@ export default async function PostDetailPage({
     .map((item) => ({
       slug: item.slug,
       title: item.frontmatter.title,
-      pillar: item.frontmatter.pillar,
-      template: item.frontmatter.template,
       publishedAt: item.frontmatter.publishedAt,
       href: item.href,
     }));
@@ -113,7 +121,7 @@ export default async function PostDetailPage({
               </span>
             ) : null}
             <span className="text-xs uppercase tracking-wider text-text-muted">
-              {post.frontmatter.pillar} · {post.readingTimeMinutes} min
+              {post.readingTimeMinutes} min de leitura
             </span>
             {post.frontmatter.draft ? (
               <span className="rounded-sm border border-border-strong bg-bg-elevated px-2 py-0.5 text-[11px] uppercase tracking-wider text-text-muted">
@@ -134,7 +142,7 @@ export default async function PostDetailPage({
         <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-6">
           <div className="flex flex-wrap gap-1.5">
             {post.frontmatter.tags.map((tag) => (
-              <TagPill key={tag} tag={tag} href={`/?tag=${tag}`} />
+              <TagPill key={tag} tag={tag} href={`/tags/${tag}`} />
             ))}
           </div>
           <CopyMarkdownAction rawMarkdown={post.rawContent} />
