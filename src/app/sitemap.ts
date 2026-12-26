@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { loadPosts } from "@/server/services/content.service";
+import { getAllTags, loadPosts } from "@/server/services/content.service";
 import { resolveSiteUrl } from "@/server/services/feed.service";
 
 export const dynamic = "force-static";
@@ -28,5 +28,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  return [...staticRoutes, ...contentRoutes];
+  const tagRoutes: MetadataRoute.Sitemap = getAllTags(items).map(({ tag }) => ({
+    url: `${siteUrl}/tags/${tag}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...contentRoutes, ...tagRoutes];
 }
