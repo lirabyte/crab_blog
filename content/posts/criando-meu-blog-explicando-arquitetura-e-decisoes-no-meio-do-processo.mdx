@@ -1,0 +1,188 @@
+---
+title: "Criando meu Blog: explicando arquitetura e decisões no meio do processo"
+summary: "Ao final desse artigo você vai compreender melhor minhas decisões sobre a arquitetura, design e funcionalidades do Blog."
+publishedAt: "2026-12-25"
+tags: ["hugo", "nextjs", "plataforma", "blog"]
+locale: "pt-br"
+draft: false
+related: []
+---
+
+
+Primeira pergunta a ser feita: "Pra que que eu criei um blog em 2026 (quase 2027)?". E na verdade a resposta é bem simples: preciso armazenar minhas ideias, melhorar a forma de expressar a tecnicidade e suprir o desejo de gerar conteúdo e compartilhar conhecimento com a comunidade tech. 
+
+Em geral, é interessante como nós, desenvolvedores (técnicos em tecnologia no geral), nos comunicamos com o mundo de fora. Passamos tanto tempo falando/estudando assuntos técnicos com nossos próprios termos, lógicas, novidades, erros e acertos, isso é difícil de exportar para pessoas que não são da área ou são novas nela. Pensando sobre isso, concluí que todo mundo da tecnologia (ou que tenha uma profissão que gere esse sentimento de forma parecida) deveria ter ou criar um blog. Isso não é sobre ficar famoso, virar criador de conteúdo, influencer ou qualquer coisa do tipo. É sobre poder melhorar um aspecto simples e essencial para sua própria carreira.
+
+Um exemplo claro: nem sempre quem vai lhe fazer uma entrevista de emprego vai ser uma pessoa técnica, quase nunca na verdade, e mesmo que fosse, do que adianta eu ter uma pessoa com conhecimento do mundo se eu não consigo entender o que ela fez ou faz? Se ela não consegue passar esse conhecimento? Tecnologia não é mágica. Tudo deve ser planejado e entendível tanto no presente quanto no futuro, assim que de fato alcançamos sistemas saudáveis com fácil manutenabilidade e escalabilidade. 
+
+É como diz aquele ditado: "Se você não consegue explicar algo de forma simples, você não entende bem o suficiente.", e é esse o ponto do exercício. O exercício da comunicação num blog pessoal não é pra ser algo que de fato você vai estar se promovendo (de certa forma sim, mas não), mas sim como uma forma de treinar falar sobre um assunto, discorrer sobre ele, ver suas decisões tendo um início, meio e fim sem desviar ou aumentar demais o assunto.
+
+## Hugo vs Next.js e decisões sobre a stack e arquitetura da solução
+
+Primeira coisa que eu fiz quando pensei em fazer um blog foi apostar na stack que já desenvolvo e faço projetos simples: Next.js + Prisma + Vercel + Supabase. Nessa ideia, já comecei direto o projeto, gerei o projeto Next, montei o front-end com um esboço rápido, e foi aí que fui parar pra pensar sobre o back-end. No pensamento original, a primeira coisa que me veio foi trabalhar com colunas recebendo texto, título, descrição, etc., mas isso não exatamente fazia sentido, minha preocupação é quanto de dado eu teria que armazenar dentro de uma coluna `conteudo` que teria todo o conteúdo de um artigo. E isso não é só uma preocupação sobre o armazenamento, mas imagina diversas requisições simultâneas sobre esse conteúdo.
+
+Fui pesquisar como outros blogs são construídos e acabei me deparando com o do Fabio Akita, o [akitaonrails.com](https://akitaonrails.com). Conteúdo esse que me serviu não só de inspiração direta para criar um blog, mas também como referência para montar a stack. Lá no próprio texto no artigo [Meu Novo Blog - Como Eu Fiz](https://akitaonrails.com/2025/09/10/meu-novo-blog-como-eu-fiz/) tem como sair dessa arquitetura onde temos um banco de dados como fonte dos documentos, e isso me ajudou bastante a entender melhor e revisar o processo que eu estava tomando.
+
+No meio disso entra o [Hugo](https://github.com/gohugoio/hugo), um gerador de site estático escrito em Go, com a finalidade de entregar diferentes tipos de templates visando otimização de velocidade e design flexível.
+
+### Por que não segui com o Hugo?
+
+Gostei muito da proposta e forma que ele é montado, mas temos um ponto maravilhoso sobre tecnologia e desenvolvimento, que nenhum comportamento é, na maioria das vezes, particular de uma solução só. Evitando que eu tivesse que apagar tudo o que já tinha feito, decidi então transformar a minha aplicação Next em `output: "export"`.
+
+### output: "export"
+
+O `output: "export"` é referente à forma que vamos buildar nosso projeto Next.js, ele instrui o framework a gerar uma exportação estática, gerando somente o HTML, CSS e JS das páginas e armazenando no diretório `out/` (se quiser visualizar, contribuir, dar um fork ou abrir uma issue, vai lá no meu [repositório no GitHub](https://github.com/lirabyte/crab_blog) e fique completamente à vontade), isso faz com que o motor Node da aplicação fique desligado.
+
+Com o motor Node desligado tive que fazer algumas outras decisões como: 
+- Remover rotas de API e o back-end, já que, em runtime, o Node não estaria disponível;
+- Arquivos `feed.xml`, `robots.txt` e `sitemap.xml` passam agora a ser gerados também de forma estática com `dynamic = "force-static"`;
+- Trocar a forma de busca de artigos. Antes a ideia é que fosse uma barra de busca interna em que teria uma chamada ao banco com nomes e ou conteúdo do artigo, mas depois da decisão do site se tornar estático e mais enxuto, passei a responsabilidade para uma pesquisa no DuckDuckGo.
+
+## Simplicidade do design
+
+A decisão sobre o design da plataforma foi em suma uma junção de coisas que eu gostava em alguns blogs ou jornais que acompanho. O site precisava ficar com a cara de fácil entendimento, direto ao ponto e fácil o suficiente para eu mesmo não perder muito tempo pensando nisso. Se eu fosse tentar entender o que eu não gosto de fato no visual do site, eu iria perder um absurdo de tempo com o projeto parado. Overplanning vai ser um assunto abordado aqui futuramente.
+
+
+## Como produzir um post
+
+O processo é pra ser simples, pensando nisso inclusive voltei atrás numa decisão que tinha tomado sobre ter pilares dentro dos blogs e templates fixos por cada. A ideia era dividir de forma mais clara conteúdos como um write-up de CTF de um conteúdo como este sobre a arquitetura de uma plataforma específica. 
+
+Mas isso me deixou um pouco receoso de ficar algo que me trave sempre que for escrever, já que eu iria perder pelo menos alguns minutos pensando em que categoria esse tema encaixaria e como eu falaria diferente em cada template. 
+
+O fluxo consiste em rodar `yarn content:new` passando os parâmetros `--title` e `--tags`, como:
+```bash
+$ yarn content:new --title "Novo artigo" --tags "teste,novidade,exemplo"
+
+# perceba que as tags devem ser escritas entre vírgulas e sem espaços
+```
+
+Isso vai gerar um resultado de um header num novo arquivo com o nome `novo-artigo.mdx` e já com o Header dele escrito:
+```markdown
+---
+title: "Novo artigo"
+summary: ""
+publishedAt: "2026-12-25"
+tags: ["teste", "novidade", "exemplo"]
+locale: "pt-br"
+draft: true
+related: []
+---
+```
+
+Campos que ainda não expliquei e suas funcionalidades:
+- `summary`: funciona para você dar a descrição curta do que o artigo se refere;
+- `draft`: indica se ainda é um rascunho, ou seja, na etapa de desenvolvimento em `yarn dev` ele permanece visível o tempo todo, porém o artigo só é publicado de verdade ao colocá-lo como `draft: false` e commitar no seu repositório.
+- `related`: funciona para indicar ao final do artigo outros que possam estar relacionados a este que não necessariamente foram citados como links ao longo do texto.
+
+Ao final da construção você roda o comando `yarn content:check`, ele vai fazer as seguintes funções:
+- Garante que todo nome de arquivo de artigo esteja em `kebab-case` ASCII (sem acentos, espaços ou maiúsculas) e sem slugs duplicados;
+- Valida tamanho mínimo/máximo de `title` e `summary`;
+- Verifica formato e existência real das datas (`publishedAt`/`updatedAt`, além de `updatedAt >= publishedAt`), tags válidas em `kebab-case`, `draft` booleano e `locale` válido;
+- Avisa se algum slug listado em `related` não existe em `content/posts/`;
+- Avisa se algum link Markdown para `/posts/<slug>` está apontando para um artigo inexistente;
+- Avisa se alguma imagem `![...](/images/...)` citada no texto não existe de verdade na pasta `public/`.
+
+Depois de escrever o artigo e terminar o check, você somente necessita commitar o novo artigo no GitHub:
+```bash
+git add .
+git commit -m "feat(artigo): novo artigo adicionado"
+git push origin main
+```
+
+## Comentários
+
+Nota curta sobre os comentários. Os comentários vão ser geridos pela própria funcionalidade do GitHub na parte de Discussions do repositório, quem faz o controle de criar temas por posts é o app [Giscus](https://giscus.app/pt). 
+
+A ideia dele é bem simples de ser entendida pela própria documentação do mesmo, então não vou me estender explicando exatamente como ele funciona — fique à vontade para conferir a documentação e ver a implementação por lá.
+
+## Deploy do Crab_blog
+
+O deploy agora está se dando com o GitHub Pages. No início até comentei que uma das escolhas de stack se baseava no deploy pela Vercel, e faz total sentido se você quiser. É um projeto Next.js, minúsculo, vai ter o total de zero dor de cabeça integrando com a Vercel e ainda vai estar sendo coeso na decisão, já que é a própria empresa Vercel quem criou o framework Next.js.
+
+Porém eu nunca tinha tido a vontade e nem um projeto para colocar no GitHub Pages, logo então fiz por lá, basicamente porque eu quis kkkk.
+
+Para dar deploy no GitHub Pages, tive que fazer algumas alterações no projeto que entraram por último, como adicionar um arquivo `public/.nojekyll`, este é um arquivo vazio que vai entre aspas barrar uma funcionalidade do GitHub Pages chamada "Jekyll", ele é o gerador de sites estáticos padrão do GitHub Pages, e por padrão ele ignora arquivos que se iniciam com `_`, isso faria com que os arquivos CSS e JS que o Next.js cria em `out/_next` fossem ignorados, indo para o deploy apenas os arquivos HTML. 
+
+A outra mudança foi a adição de `trailingSlash: true` dentro do arquivo `next.config.ts`. Isso fará com que no build o Next.js gere também arquivos `index.html` dentro dos diretórios `out/sobre/`, `out/posts/<slug>/` e `out/tags/<tag>/`, evitando algum erro ou problema inesperado com atualizações (F5) e redirecionamentos no GitHub Pages.
+
+Também tive que configurar o arquivo de workflow do GitHub Actions, arquivo este no path `.github/workflows/deploy.yml`. Ele fica responsável por rodar sempre que houver um push na branch `main` assim:
+```yml
+name: Deploy para GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "yarn"
+
+      - name: Instalar dependências
+        run: yarn install --frozen-lockfile
+
+      - name: Validar conteúdo, lint, tipagem e testes
+        run: |
+          yarn content:check
+          yarn lint
+          yarn typecheck
+          yarn test
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build estático Next.js
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://blog.lirabyte.dev' }}
+          NEXT_PUBLIC_GISCUS_REPO: ${{ vars.NEXT_PUBLIC_GISCUS_REPO }}
+          NEXT_PUBLIC_GISCUS_REPO_ID: ${{ vars.NEXT_PUBLIC_GISCUS_REPO_ID }}
+          NEXT_PUBLIC_GISCUS_CATEGORY: ${{ vars.NEXT_PUBLIC_GISCUS_CATEGORY }}
+          NEXT_PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.NEXT_PUBLIC_GISCUS_CATEGORY_ID }}
+        run: yarn build
+
+      - name: Enviar artefato estático para o Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+> [!NOTE]
+> Essas variáveis `vars.*` são configuradas no painel de variáveis do GitHub Actions, por mais que sejam públicas fica mais fácil administrar tudo num lugar só.
+
+## Conclusão
+
+Foi um projeto simples, rápido, mas que vai ser de grande ajuda para meu desenvolvimento. Reforço o conselho que também crie o seu, e também reforço a livre disponibilidade do meu repositório para você poder ter uma base para criar o seu ou até criar um exatamente igual, não me importo.
+
+Enxugar um projeto para exatamente o que ele precisa é essencial, claro que ele ainda vai sofrer algumas alterações como a adição dos artigos traduzidos para inglês, assim como os textos do site, mas isso é para uma outra hora e talvez eu poste algo sobre isso. Mas isso também diz sobre o bom do projeto estar enxuto, mudanças novas e manutenções ficam simples no futuro, e isso é essencial. 
+
+Ser simples também diz respeito aos posts. Não é necessário que seja algo cansativo para você que está escrevendo, é apenas um exercício leve da escrita e de explicar algo que você já sabe e já fez. Também não recomendo utilizar IA para escrever para manter o blog ativo, escreva à mão, utilize ela para corrigir erros gramaticais, e só. A escrita do seu blog tem que ter uma cara e esta é a sua.
