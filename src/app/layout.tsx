@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | crab_blog",
   },
   description:
-    "Caderno público de engenharia, cronologia de aprendizado, post-mortems, write-ups de cybersegurança e decisões arquiteturais.",
+    "Ideias, arquitetura e decisões técnicas registradas em público.",
   alternates: {
     canonical: "/",
     types: {
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     siteName: "crab_blog",
     title: "crab_blog — Dev, DevOps & Cybersegurança",
     description:
-      "Caderno público de engenharia, cronologia de aprendizado, post-mortems, write-ups de cybersegurança e decisões arquiteturais.",
+      "Ideias, arquitetura e decisões técnicas registradas em público.",
     images: [
       {
         url: "/images/og-cover.jpg",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "crab_blog — Dev, DevOps & Cybersegurança",
     description:
-      "Caderno público de engenharia, cronologia de aprendizado, post-mortems, write-ups de cybersegurança e decisões arquiteturais.",
+      "Ideias, arquitetura e decisões técnicas registradas em público.",
     images: ["/images/og-cover.jpg"],
   },
   robots: {

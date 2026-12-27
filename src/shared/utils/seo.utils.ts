@@ -54,7 +54,7 @@ export function buildWebsiteJsonLd(siteUrl: unknown): Record<string, unknown> {
     url: `${baseUrl}/`,
     inLanguage: "pt-BR",
     description:
-      "Caderno público de engenharia, cronologia de aprendizado, post-mortems, write-ups de cybersegurança e decisões arquiteturais.",
+      "Ideias, arquitetura e decisões técnicas registradas em público.",
   };
 }
 
