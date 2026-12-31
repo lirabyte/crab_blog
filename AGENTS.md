@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Fluxo editorial (`content/posts/`)
+
+- Ao rascunhar, expandir ou editar artigos em `content/posts/`, use a skill `crab-voice` para escrever na voz do autor e rode `fact-check` → `humanizer` → `article-finish` antes de publicar.
+- Consulte `docs/fluxo-criacao-posts.md` para referência de frontmatter, alertas GitHub (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`) e convenções de Markdown/GFM canônico.
