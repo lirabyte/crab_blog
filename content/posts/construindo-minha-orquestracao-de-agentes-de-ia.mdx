@@ -1,0 +1,243 @@
+---
+title: "Construindo minha orquestração de agentes de IA"
+summary: "Contando minhas fases de desenvolvimento com IA e como e por que construí meu novo formato de workflow."
+publishedAt: "2026-12-31"
+tags: ["inteligencia-artificial", "workflow", "agentes-de-ia"]
+locale: "pt-br"
+draft: false
+related: []
+---
+
+Estava me sentindo um pouco atrasado quanto ao uso de Inteligência Artificial nos meus projetos. O grande ponto era que eu sentia que tinha parado em algo confortável, mas pouco eficiente de fato (mesmo já tendo passado da fase de escrever tudo na mão ou usar agentes que começam com "Você é um especialista em desenvolvimento Python com 200 anos de experiência..."). Nesse artigo vou falar tanto como estava minha rotina antes de começar nesse novo modo de desenvolver no cotidiano quanto o resultado final e o que eu aprendi enquanto o construía.
+
+Futuramente, nas próximas postagens, vou trazer com detalhes como foi utilizar esse novo workflow aplicado em 2 projetos diferentes que vou desenvolver:
+- `CrabDraw`: uma espécie de Excalidraw completamente open-source e self-hosted (estou meio cansado de ter que usar no navegador e também estava a fim de atacar esse tipo de projeto que consigo rodar na minha própria máquina);
+- `Pautal`: um organizador de pautas de reuniões. A ideia principal é que você consiga se organizar em relação às pessoas, dívidas (me refiro a dívidas de tarefas ou entregáveis), cargos e rede de contatos. O objetivo é fugir de mais um ClickUp gigante e atacar explicitamente a sua organização minutos antes de entrar numa reunião, seja ela qual for. Obs.: esse é um projeto que acabou ficando no fundo da gaveta, mas eu gostaria de pôr à tona de volta. Mais uma aplicação open-source e self-hosted para você, PJ viciado em pegar 10 projetos ao mesmo tempo com over-deployment (overemployment) na cabeça.
+
+## Como estava minha rotina
+
+Como disse antes, eu já tinha passado da fase de falar que a IA tinha 200 anos de experiência e achar que, por isso, ela deveria fazer o trabalho sem cometer erros. Passei por várias fases até entender onde a IA realmente ia se encaixar no meu trabalho.
+
+### 1ª fase: ateu de IA
+
+Lá no início do boom da inteligência artificial escrevendo código, em 2023 e 2024, eu estava completamente cético. Como jovem que odeia modernidade, amava a tradição e via como arte escrever código na mão, para mim não fazia sentido usar uma coisa que escrevia código pior que eu (mesmo que na época eu mal saberia responder o que significa CRUD). Eu até fazia piadas sobre quem usava e me incomodava profundamente ver alguém gerar um código de quase 4 mil linhas sem o mínimo esforço e sem ter a menor ideia do que tinha feito.
+
+Em partes era só o início disso tudo, mas eu mesmo, no final dessa primeira fase, já estava começando a usar o GPT direto pelo browser para escrever alguns códigos para mim. Isso mesmo quando já começava a segunda onda, com modelos de autocomplete em IDEs dando lugar a agentes autônomos e editores nativos.
+
+> [!NOTE]
+> Confesso que hoje me dá um pouco de vergonha lembrar do quão radical eu fui com IA nesse começo (talvez deixar isso registrado aqui seja até uma forma de aliviar meu lado). Mas tudo bem errar de opinião, o problema é não perceber e continuar preso nela. A questão é que na área da tecnologia, com as ferramentas e as formas de trabalhar mudando praticamente todo dia, ter a mente engessada e conservadora é bem perigoso.
+>
+> Inclusive, o que mais me fez, e ainda me faz, me sentir programador de verdade foi largar esse conservadorismo e aquela estética estereotipada de dev (o cara solitário, super inteligente, trancado num quarto escuro e blá blá blá) para aceitar erros, acertos, dúvidas e curiosidade. Nesse último ano eu nunca estive tão empolgado com alguma coisa: essa é realmente a minha parada, todo dia e toda hora estou pensando em desenvolvimento.
+
+### 2ª fase: Antigravity e IA como copiador
+
+Ainda estava muito desconfiado sobre o que os agentes entregavam como código, então eu usava a ferramenta mais para modularizar código feito à mão do que como autocomplete.
+
+A ideia era simples: preciso escrever 3 CRUDs completos com sanitização nos campos vindos no POST, PATCH e PUT, todos os services precisam ter validações no RBAC, e por aí vai. Eu escrevia o primeiro exemplo e pedia para a IA copiar esse padrão adaptando nome, chamadas e arquivo.
+
+Logo tudo saía mais rápido, porque em vez de eu ter que copiar o código e adaptar cada caso em 5 fluxos extremamente parecidos, eu escrevia o primeiro e os modelos ficavam com a parte braçal: copiar, colar e mudar nomes de variáveis, funções e arquivos.
+
+> [!NOTE]
+> Essa foi a época em que o Google lançou o Antigravity, uma IDE parecida com o VS Code (inclusive você podia importar os comandos e padrões de lá) com suporte nativo a autocomplete e um chat lateral onde você podia mandar prompts para vários modelos diferentes, como Gemini, Claude Opus e Claude Sonnet.
+
+### 3ª fase: pair programming, IA como júnior
+
+Meio irônica essa parte da trajetória porque ela faz muito mais sentido para alguém com mais senioridade de pair programming do que eu tinha, já que, nesse caso, o júnior era eu. Para dar contexto rápido, essa ideia consiste em tratar a IA como um dev júnior da sua equipe: você detalha o problema, indica o que ela tem que mudar (praticamente um pseudocódigo) e revisa cada linha que ela escrever, pelo motivo óbvio de que você ainda não confia nela.
+
+Nessa fase, assim como nas próximas, eu tive certa dificuldade de julgar o resultado, porque ainda não tinha conhecimento nem experiência suficiente para saber se o que a IA escrevia estava "certo" ou "errado" (os dois entre aspas porque, no desenvolvimento de software, quase nada é preto no branco e muita coisa depende de contexto).
+
+Isso me levou a estudar mais padrões de código, clareza de escrita e lógica. Foi nessa fase que devorei o livro *Clean Code* e estudei o básico que eu ainda não sabia de organização de projetos. Também foi nesse modelo que consegui entregar uma plataforma inteira de cursos em 4 dias: longe de ser meu melhor código da vida (nenhum nunca é!), mas te falar... até dava pro gasto para quem tinha 5 meses de experiência prática na área.
+
+### 4ª fase: agentes adoidados
+
+Nessa fase eu estava num período da faculdade com um professor que usava até IA como foto de WhatsApp. Isso despertou em mim, junto com um amigo pessoal e de faculdade (o mesmo que me apresentou a fase anterior), a fixação de sempre começar qualquer prompt chamando algum agente referenciado no Antigravity.
+
+Cansei de digitar prompt por lá sempre referenciando `@back-end-developer` ou `@code-context`. Nem lembro exatamente o repositório de onde tiramos esses agentes, mas eles foram bem úteis na época.
+
+> [!NOTE]
+> Dá para perceber que em todas as fases (menos na penúltima e na última), por mais rápidas que fossem, eu nunca tinha me aprofundado de verdade por puro ceticismo.
+>
+> Por muito tempo acreditei que a IA ia acabar ou parar de evoluir tão rápido, então pouco me importei. E sim, eu me arrependo de não ter me aprofundado, testado, batido cabeça, errado, consertado e testado de novo desde o início (principalmente porque naquela época as IAs eram muito mais baratas e tinham limites bem maiores de uso).
+
+Eles eram basicamente o que hoje tratamos como meme: agentes no estilo "Você é um desenvolvedor sênior e tem as qualidades...", e eu achava que aquilo já era suficiente para programar.
+
+### 5ª fase: entendendo o que estou fazendo
+
+Nesse meio tempo passei muito tempo me dedicando ao estudo teórico. Claro que a prática já vinha acontecendo há algumas fases (mais ou menos desde a 2ª), quando entrei no meu primeiro emprego, uma startup que serviu de laboratório de estudo. Devo boa parte da minha evolução ao espaço que tive lá para praticar e à vontade de ocupar cada milímetro desse espaço.
+
+Agora eu já me sentia confortável para passar uma instrução sem agentes nem skills, esperar o resultado e julgar o que foi entregue. Já percebia na prática (e em relatos de outros desenvolvedores) que aqueles templates genéricos de agentes e skills já tinham perdido o sentido.
+
+> [!IMPORTANT]
+> SEMPRE aprenda com o erro e o relato dos outros. Não precisa cair em todas as noias extremistas (hoje em dia está um perigo abrir o X e ver gente jurando que a IA já dominou o mundo de um lado e que ela vai acabar do outro). Esses você pode ignorar, são marketing ou gente falando com convicção do que não sabe.
+>
+> O que vale absorver são debates com fatos e dados, que você valida em fontes confiáveis (de preferência mais de uma) ou testa na prática para tirar suas próprias conclusões. Evite repetir um erro que você já cometeu ou viu alguém do seu lado cometer. Isso vale para o código e para a vida também.
+
+Foi a partir daí que comecei a estudar mais a fundo o uso de IA. Já tinha aceitado que ela veio para ficar no desenvolvimento, que a profissão se atualizou e que fazia total sentido estudar isso por interesse genuíno (se fosse só por obrigação, eu nem estaria aqui).
+
+### 6ª fase: skills próprias e o último workflow antes da orquestração
+
+Aqui está o maior período de todas as fases, que durou até o dia em que decidi mudar meu workflow de verdade.
+
+> [!WARNING]
+> Vale destacar uma coisa: no desenvolvimento, nada nunca está perfeito. Como sempre há margem para melhorar (ou piorar) um processo dependendo do contexto, quando você pegar skills ou agentes de outras pessoas, leia por inteiro, entenda o que cada parte faz e adapte ao seu gosto. Assim como nos métodos de estudo, cada pessoa tem um jeito próprio de trabalhar bem com IA.
+
+Passei por várias mudanças de fluxo: criei, apaguei e reescrevi muita coisa até chegar num processo razoável para implementações fáceis ou médias. Ele começava com uma skill chamada `/comecar-feature` (que acabou virando uma espécie de `grill-me` minha): ela criava a branch com o nome certo, entendia o contexto do que seria alterado, me perguntava tudo o que estava dúbio ou feria alguma ADR existente, implementava e no final me dava um resumo do que foi feito.
+
+Depois disso, chegava a hora de rodar uma skill separada para fechar a feature: ela gerava testes de integração (eu ainda não tinha adotado TDD), rodava os testes unitários e os SASTs e já fazia os commits no padrão do repositório.
+
+Onde estavam os gargalos? Por mais que essas skills cumprissem bem o papel, eu ainda ficava vulnerável a bugs que a própria implementação acabava introduzindo. Eu não tenho como ficar o dia inteiro entregando features e lembrar de cabeça de cada superfície de ataque que uma mudança pode abrir, e também seria inviável ler cada linha para garantir que o modelo não estava escrevendo funções gigantes que poderiam ter 8 linhas.
+
+Boa parte disso eu segurava com lint (limitando o número de linhas por arquivo para forçar código modular), SonarQube (para controlar duplicação) e cobertura de testes. Mesmo assim, ainda sentia que nada me garantia que problemas dinâmicos não passassem batidos.
+
+Foi isso, somado à vontade de continuar evoluindo e acompanhando a tecnologia de perto, que me motivou a estar sempre revisando meus fluxos, skills, agentes, formas de estudar e o que estudar.
+
+> [!NOTE]
+> Perceba que nem sempre mudar vai fazer bem. Às vezes você muda algo e dá 3 passos para trás sem perceber, porque assume que "mudar = melhorar", mas nem sempre funciona assim.
+>
+> Inclusive, em alguns momentos você vai precisar dar dois ou mais passos para trás de propósito para testar um método novo. Pode dar errado e parecer perda de tempo, mas errar agrega muito mais conhecimento do que acertar, então erre sem medo.
+
+## Novo fluxo inicial
+
+Essa foi longe de ser a primeira (e certamente será longe de ser a última) vez que altero meu fluxo, mas quis documentar essa versão porque ela traz uma mudança mais profunda do que só ajustar o que eu já tinha. É uma virada para consolidar processos, técnicas e nomenclaturas de um método que antes estava bem vago.
+
+Mas qual é o ganho real de sair do improviso e montar um workflow? A questão é que, sem pensar na autonomia como uma régua, você acaba caindo em um de dois extremos ruins: microgerenciar cada passo (o que deixa tudo lento) ou soltar o agente sem freio nenhum (o que é perigoso). Para enxergar onde faz sentido se posicionar, ajuda muito dividir isso em **5 níveis de autonomia**:
+
+| Nível | Como funciona | Papel do humano | Onde faz sentido |
+| :--- | :--- | :--- | :--- |
+| **L0 (Chat passivo)** | A IA sugere texto ou código no chat e você copia e cola. | Faz 100% da execução. | Dúvidas rápidas e brainstorming. |
+| **L1 (Aprovação por ação)** | O agente edita arquivos e sugere comandos, mas pede "Allow" a cada passo. | *Human-in-the-loop* (clica e aprova tudo). | Tarefas sensíveis sem sandbox. |
+| **L2 (Autônomo em escopo fechado)** | Você aprova o design ou plano na entrada; o agente roda editar, testar e corrigir sozinho (num sandbox isolado) e para antes do push. | *Human-on-the-loop* (atua na entrada e na saída). | O ponto ideal para 80% a 90% do dia a dia. |
+| **L3 (Batch / Multi-fase)** | O agente executa uma fila de 5 a 20 tickets ou um plano dividido em fases, com subagentes revisores entre cada fase. | Só intervém em *circuit breaker*, decisão de produto ou release. | Backlogs muito bem especificados e migrações grandes. |
+| **L4 (Contínuo / Event-driven)** | Disparado por webhook, CI ou cron (como triagem de issues ou fix de build abrindo PR sozinho). | Revisa os PRs gerados automaticamente. | Equipes maduras com CI forte e *hard guardrails*. |
+
+### Como revisar no L2 sem ler 5.000 linhas uma a uma
+
+No L2 você entra na definição do escopo e volta na validação da entrega. E sobre essa parte de revisar, existem duas formas de fazer: a mais dolorida e a mais agradável e escalável.
+
+A forma mais difícil parece a mais simples no papel: ler linha por linha de tudo o que a IA produziu. Só que num mundo onde uma feature passa fácil de 500 linhas e você consegue subir dezenas de mudanças com ajuda de IA, fica completamente inviável sentar para revisar 5.000 linhas uma a uma.
+
+A solução acaba sendo deixar a IA com a responsabilidade de cuidar do "como" (qual caminho vai levar até a implementação do que você pediu). Claro que aqui eu já estou considerando que você configurou bem todos os controles sobre a escrita de código dela, guiando o uso de clean code, responsividade, manutenabilidade, escalabilidade e afins. A sacada é que, enquanto ela implementa, vai anotando num documento todas as decisões que tomou sozinha no meio do caminho (aquelas que você não foi lá e especificou explicitamente). Assim, em vez de revisar linha por linha, você passa a lidar com essas decisões que ela tomou por conta própria, o que fica muito mais simples e escalável.
+
+### Os dois extremos e o salto real de produtividade
+
+> [!WARNING]
+> Deixar a IA solta demais, sem freio algum, é pedir para acumular código que você não entende, decisões erradas e bugs silenciosos. Por outro lado, deixar ela sem permissão nenhuma (preso no L0 ou no L1 clicando em "Allow" o dia inteiro) mata boa parte do ganho que a ferramenta traz.
+
+L3 e L4 têm sim a sua utilidade: fazem bastante sentido quando você tem um backlog muito bem especificado, uma migração grande em fases ou um CI maduro com travas fortes rodando em background. Mas, na prática, uns 80% a 90% do tempo você vai ficar no **L2**.
+
+> [!TIP]
+> O grande salto de produtividade vem de sair bem do **L1 para o L2** (com `AGENTS.md`, sandbox isolado e testes garantindo a cerca), muito antes de tentar pular direto para o L4.
+
+### O ciclo de vida de uma tarefa (SDD, TDD e review automatizado)
+
+Antes de entrar nos detalhes de cada peça, ajuda muito enxergar o mapa inteiro. A ideia do fluxo é adaptar o peso do processo ao tamanho e ao risco da tarefa, combinando três etapas principais: **SDD (Spec-Driven Development)**, **TDD** e **Review & PR Checklist automatizado**.
+
+![Fluxo de Orquestração de Agentes](/images/posts/fluxo-orquestracao-agentes.jpg "Ciclo de vida de uma tarefa por porte: triagem no AGENTS.md global, SDD, TDD com Simplify e Review em duas fases")
+
+### Quem decide se a tarefa é pequena, média ou grande?
+
+Quem faz essa triagem automaticamente é o **`AGENTS.md` global**, que roda a cada feature e mudança que vou implementar. Ele analisa o prompt se baseando nos pontos da tabela abaixo:
+
+| Porte | Sinais objetivos | Exemplos reais | Fluxo ideal |
+| :--- | :--- | :--- | :--- |
+| **Pequeno (Tier 0)** | 1 a 2 arquivos do mesmo escopo, caminho óbvio, facilmente reversível, nenhuma mudança em contratos já definidos, schemas de banco ou segurança. | Bug fix pontual, ajuste de CLI ou UI, pequena validação local. | `tdd` (teste de regressão) -> código -> gate local -> commit. |
+| **Médio (Tier 1 a 2)** | Também retido a 1 módulo, tem uma decisão relevante e vários *edge cases*, mas sem *migrations* ou quebra de contrato externo a ele. | Novo endpoint num padrão existente, refactor de um módulo, nova feature isolada. | `grill-me` curto (se houver decisão) -> `tdd` + `simplify` -> `code-review` -> commit. |
+| **Grande (Tier 3)** | Se cair em qualquer um desses, já entra aqui: cruzar vários módulos, alterar contrato público ou schema, exigir migração, mexer em auth ou segurança, ou precisar de várias fases dependentes. | Trocar auth (cookie vs token), mudar schema de banco, novo subsistema, multi-tenancy. | `grill-me` -> `rfc` -> ADR -> fases com `tdd` + `simplify` -> `code-review` -> Human Gate. |
+
+Claro que nada impede você de ir lá e mudar essa classificação direto no prompt. Se quiser pedir um RFC para uma feature que caiu como pequena, ou mandar um fluxo direto no prompt (algo como *"Crie a funcionalidade X usando o TDD, depois rode o simplify e o code-review ao finalizar"*), funciona perfeitamente. A ideia é ter a tranquilidade do modo automatizado no dia a dia, mas sem ficar preso quando quiser montar um caminho personalizado.
+
+> [!TIP]
+> Se você for clonar o repositório, passar a usar as skills da forma que estão lá e perceber que toda vez precisa personalizar o fluxo do mesmo jeito, isso já é um ótimo sinal de que vale parar um pouco e ajustar o seu fluxo automatizado para ficar mais perto do jeito que você realmente trabalha.
+
+### SDD: definindo o escopo antes de escrever código
+
+O **Spec-Driven Development (SDD)** é a parte que segura toda a definição do escopo e do que realmente precisa ser implementado (aqui entram a `grill-me`, a `rfc` e o registro de decisões).
+
+Em geral, o SDD fica voltado para tarefas **médias** e **grandes**, com uma diferença clara de peso entre elas:
+- **Tarefa pequena:** não precisa de cerimônia, vai direto para o TDD.
+- **Tarefa média:** passa apenas por uma `grill-me` mais enxuta (só para fechar escopo e tirar o que ficou dúbio) e já segue para a próxima fase.
+- **Tarefa grande ou de alto risco:** passa pelo processo completo, com uma `grill-me` mais longa, escrita de `rfc` e geração de uma **ADR** no final para deixar a decisão arquitetural registrada.
+
+### TDD + Simplify: um critério de aceite que não mente
+
+O **TDD** aparece em todas as tarefas (pequenas, médias e grandes). E por que ele brilha tanto nesse fluxo com IA?
+
+A questão é que o teste escrito antes dá para a IA um ponto final de aceite estático e convincente. Um equívoco que eu cometia antes (e que mudei agora) era pedir para a IA escrever os testes só depois de finalizar a feature. Por mais que eu pedisse *edge cases*, com certeza ela preferia mexer nos testes para fazer passar do que mexer no código em si. Invertendo essa lógica, além de melhorar bastante a qualidade da entrega, você trava o modelo num critério de aceite real.
+
+Chegar no *green* do TDD é só a primeira metade da implementação. Logo depois que os testes passam, ainda rodamos uma skill de `simplify` para limpar os *slops* (aquelas partes de código de má qualidade que a IA gera no caminho só para fazer o teste passar). Agora que a função já funciona e está coberta por testes, a ideia é otimizar e limpar o código mantendo tudo verde: tirar comentários óbvios, código morto ou redundante, tratamentos de erro genéricos que sobraram e qualquer excesso parecido.
+
+### Review e PR checklist automatizado
+
+No final, a revisão se divide em duas camadas bem distintas:
+
+1. **Camada determinística e estática:** tudo o que uma máquina consegue checar sem subjetividade, como testes, lints, `typecheck`, SAST no CI e validações do repositório.
+2. **Revisão por agente revisor:** uma revisão semântica feita por IA em cima do diff e dos contratos do projeto.
+
+> [!IMPORTANT]
+> Esse agente revisor precisa obrigatoriamente ser disparado como um **subagente isolado** da sua sessão principal. O motivo é simples: ele não pode estar enviesado pelas decisões que a sessão principal acabou de tomar. Assim ele olha o código com olhos frescos, olhando apenas para as ADRs e RFCs para conferir se tudo foi implementado de fato, se sobraram *slops*, se a mudança quebra algum fluxo ou contrato anterior, possíveis bugs, risco de *flakes* (testes não determinísticos, que passam algumas vezes e falham em outras) e documentações desatualizadas.
+
+> [!NOTE]
+> Todas as skills que eu estou citando aqui estão no meu [repositório GitHub](https://github.com/lirabyte/skills), totalmente open-source. Fique completamente à vontade para ir lá, dar fork, abrir PR ou issue, usar como base para as suas próprias skills ou auditar dos pés à cabeça.
+
+## Harness e guardrails globais
+
+Antes de mostrar como tudo isso fica organizado na minha máquina, vale responder uma pergunta rápida: o que é esse tal de **harness**?
+
+Pense assim: se o modelo de IA é o **cérebro** (Claude, Gemini, DeepSeek e afins), o **harness** é o **corpo** dele no seu computador (Claude Code, Antigravity CLI, ZCode, OpenCode, entre outros). É a camada que dá mãos e olhos para o modelo ler arquivos, rodar comandos no terminal, carregar contexto e acionar ferramentas.
+
+A questão é que eu não quero ficar reescrevendo regras toda vez que troco de harness ou de modelo. Por isso, toda a base que vale para qualquer agente rodando no meu computador fica centralizada em um único repositório e disponível globalmente:
+
+- **Regras globais enxutas (`agents/AGENTS.md`, cerca de 40 linhas):** concentra o roteamento automático por porte (Pequeno, Médio ou Grande, sempre pensando pelo custo de errar), *Design Gate* (decisões de porta de 1 via vs 2 vias), *Anti-Slop*, *Fresh-Evidence Gate*, *3-Fix Breaker*, *Human Gate* (trava antes de push, segredos e ações destrutivas), padrão de commits e *Rulings*.
+- **Template por projeto (`templates/AGENTS.md`):** traz os comandos oficiais de cada repositório (`build`, `test`, `lint`, `run`), os invariantes do domínio e regras específicas por stack (C, Rust, TS/JS e Python).
+- **2 subagentes *read-only* (`subagents/explorer.md` e `subagents/reviewer.md`):** rodam em contexto isolado, sem permissão de `Edit` ou `Write`, sem pré-julgamento da sessão principal e respeitando uma fronteira clara de confiança (*trust boundary*).
+- **12 skills sob demanda divididas em 4 frentes:**
+  - **Design:** `grill-me` e `rfc`.
+  - **Código:** `tdd`, `simplify`, `code-review`, `codebase-design` e `reflect`.
+  - **Escrita:** `crab-voice`, `fact-check`, `humanizer` e `article-finish`.
+  - **Estudo:** `learn`.
+- **Distribuição por symlink (`scripts/link-skills.sh`):** um único repositório como fonte da verdade alimentando vários harnesses diferentes ao mesmo tempo (atualizou lá, atualizou em tudo).
+
+> [!WARNING]
+> Perceba um detalhe importante: todas essas regras até aqui confiam **somente em instruções**. Não existe nada impedindo de fato que um agente perca o contexto no meio de uma sessão longa e acabe executando uma ação que você mandou ele não fazer. Uma coisa é **falar** para ele não fazer X; outra coisa completamente diferente é **isolar** ele para que não consiga fazer X.
+
+### Isolamento real no sistema operacional com o `ai-jail`
+
+Inicialmente, quando comecei a pensar em isolamento e permissionamento do harness, imaginei que o caminho natural seria montar uma *allow/deny list* bloqueando comandos perigosos. A ideia era deixar essa lista dentro do meu repositório de skills e criar mais uma etapa no script `./scripts/link-skills.sh` para padronizar essas permissões em todos os harnesses.
+
+Só que essa abordagem esbarra em dois problemas práticos bem chatos:
+
+1. **Cada harness configura isso de um jeito:** diferente da organização de agentes, subagentes e skills, as regras de permissão de comandos não seguem um padrão único entre as ferramentas.
+2. **Uma lista de comandos nunca cobre todas as variações:** o mesmo comando pode ser escrito de várias formas diferentes. Um `git push`, por exemplo, pode aparecer como `git -C . push`, `git commit -m "..." && git push` ou `env git push`. Como ele nem sempre vai começar com `git push`, manter uma lista que funcione de verdade fica enorme e cheia de brechas.
+
+É exatamente por isso que entra o **`ai-jail`**, uma ferramenta open-source versionada no [repositório ai-jail](https://github.com/akitaonrails/ai-jail). A ideia dele é usar recursos que já existem no próprio Linux (como o `bubblewrap` e os *namespaces* do kernel) para rodar o harness dentro de um isolamento real no sistema operacional.
+
+Em vez de ficar num bloqueio do tipo *"raposo, não pegue"*, você basicamente manda o raposo para uma simulação desse planeta onde nem existe aquilo que você não quer que ele pegue. Na prática, o `ai-jail` cria um cercado virtual direto no SO, onde dá para controlar o acesso à rede, aplicar máscara em arquivos com segredos e restringir de verdade o que o agente consegue enxergar e alterar. Se você quiser ir mais a fundo em como tudo isso funciona internamente, o repositório está lá justamente para isso (também não vou ficar explicando cada pedaço de uma aplicação que já se explica muito bem por lá e é totalmente aberta para auditoria).
+
+### Persistência de contexto entre sessões e harnesses com o `ai-memory`
+
+Até aqui, já temos quase o quebra-cabeça inteiro montado: o corpo do workflow configurado, skills para orientar como fazer, um fluxo definido para diferentes tamanhos de escopo e isolamento real no sistema operacional para evitar acidentes em tarefas longas.
+
+Mas falta uma peça importante: e se o contexto da sessão acabar, os tokens estourarem ou a sua cota semanal terminar no meio de uma entrega? Tudo isso se resume a um único problema: **persistência de contexto entre sessões e entre harnesses**.
+
+A questão é que a memória nativa dos harnesses (como o `MEMORY.md` do Claude Code ou notas internas de um editor) fica presa a uma única ferramenta. Se você fecha uma sessão no meio, estoura a cota do Claude e abre o Antigravity CLI ou o ZCode na mesma pasta usando o Gemini, o segundo agente começa completamente cego.
+
+Imagine poder continuar do ponto exato onde parou, levando o contexto e as decisões já tomadas para outro modelo ou outro harness sem ficar refém de uma sessão específica. Além da versatilidade, isso economiza bastante token, porque na sessão nova o agente não precisa sair lendo o repositório inteiro do zero. Lá na fase 6 eu até já usava uma skill para ler diffs e tentar reconstruir o contexto anterior, mas manter esse histórico estruturado e versionado na própria máquina tem um custo bem mais baixo e funciona muito melhor.
+
+É aí que entra o **`ai-memory`**, mais uma ferramenta open-source disponível no [repositório ai-memory](https://github.com/akitaonrails/ai-memory). Ele cria uma camada neutra fora dos harnesses (um único binário em Rust rodando localmente via `systemd --user`) que todos os seus harnesses conseguem alimentar e consultar.
+
+Sem querer me aprofundar demais em cada engrenagem da ferramenta (já que o repositório é aberto para quem quiser ler a arquitetura a fundo), os pontos que mais me chamaram atenção são:
+
+- **Fonte da verdade em Markdown no Git:** em vez de jogar tudo num banco vetorial opaco, o histórico vira arquivos `.md` comuns (sessões, decisões, procedimentos e entidades) versionados no Git. Você pode dar `grep`, abrir no Obsidian ou editar na mão. E quando uma nota evolui ou é compactada, a versão anterior não some de verdade, continua no histórico.
+- **Índice descartável em SQLite:** por cima desses arquivos `.md`, ele mantém um SQLite local combinando busca textual (`FTS5`), grafo de links e suporte opcional a *embeddings*. Se o banco corromper ou for apagado, um `ai-memory reindex` reconstrói tudo a partir dos arquivos Markdown.
+- **Proveniência contra envenenamento (*trust class*):** cada observação guarda sua origem (se foi escrita por você, veio de saída de ferramenta ou foi gerada pelo modelo). Saídas de ferramenta recebem peso menor no ranking e nunca conseguem virar regra permanente sozinhas, evitando que texto não confiável lido de um log ou repositório envenene a sua memória.
+
+> [!TIP]
+> Um ponto extra bem legal é que a ferramenta conversa nativamente com o `ai-jail`, o que facilita bastante usar as duas combinadas no dia a dia.
+
+## Conclusão
+
+Se tem uma coisa que todo esse processo me reforçou, é o quanto faz diferença se adaptar. A questão é que gostar de tecnologia é isso mesmo: se reinventar, entender a fundo as ferramentas que você usa como forma de aprendizado e ir melhorando os seus processos um pouco a cada dia.
+
+Esse ano foi importante demais para o meu crescimento em várias frentes ao mesmo tempo (como desenvolvedor, DevOps, profissional de cibersegurança, arquiteto e engenheiro de software), além de ser também o ano em que me formei em Análise e Desenvolvimento de Sistemas (não peguei o diploma ainda, mas já passei em todas as cadeiras que tinha para passar). Posso não ser a pessoa com mais tempo de estrada por aí, mas a vontade e o gosto de aprender são o que estão me guiando nesse caminho (achou esse parágrafo meio *"como é bonito o céu azul e a natureza"*? Eu também kkkk, mas é isso que eu estou sentindo de fato).
+
+Em breve, volto aqui nos próximos artigos para mostrar como foi colocar esse fluxo inteiro à prova na vida real, desenvolvendo aplicações de verdade do começo ao fim com o `CrabDraw` e o `Pautal`, contando o que segurou bem e o que precisou ser ajustado no meio do caminho.
