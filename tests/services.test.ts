@@ -19,7 +19,9 @@ import {
 } from "@/server/services/rehype-mermaid.service";
 import {
   buildContentFileFromTemplate,
+  getLocalIsoDate,
   validateAllContent,
+  validatePostPublicationDates,
   writeNewContent,
 } from "@/server/services/scaffold.service";
 import { CONTENT_LIMITS } from "@/shared/schemas/content.schema";
@@ -389,5 +391,77 @@ describe("scaffoldService", () => {
         validateAllContent(undefined, { publicRootDir: badDir }),
       ).toThrow();
     }
+  });
+
+  it("valida datas de primeira publicação e de edição pós-publicação", () => {
+    expect(getLocalIsoDate(new Date(2026, 11, 31, 0, 53))).toBe("2026-12-31");
+
+    // Rascunho (draft: true) não exige data de hoje
+    expect(
+      validatePostPublicationDates({
+        file: "content/posts/rascunho.mdx",
+        current: { draft: true, publishedAt: "2026-12-20" },
+        previous: null,
+        today: "2026-12-31",
+      }),
+    ).toEqual([]);
+
+    // Primeira publicação com data antiga deve falhar
+    const staleFirstPublish = validatePostPublicationDates({
+      file: "content/posts/novo.mdx",
+      current: { draft: false, publishedAt: "2026-12-27" },
+      previous: { draft: true, publishedAt: "2026-12-27" },
+      today: "2026-12-31",
+    });
+    expect(staleFirstPublish).toHaveLength(1);
+    expect(staleFirstPublish[0]?.message).toContain("Primeira publicação");
+
+    // Primeira publicação com data de hoje passa
+    expect(
+      validatePostPublicationDates({
+        file: "content/posts/novo.mdx",
+        current: { draft: false, publishedAt: "2026-12-31" },
+        previous: null,
+        today: "2026-12-31",
+      }),
+    ).toEqual([]);
+
+    // Artigo já publicado editado sem atualizar updatedAt para hoje falha
+    const missingUpdatedAt = validatePostPublicationDates({
+      file: "content/posts/publicado.mdx",
+      current: { draft: false, publishedAt: "2026-12-25" },
+      previous: { draft: false, publishedAt: "2026-12-25" },
+      today: "2026-12-31",
+    });
+    expect(missingUpdatedAt).toHaveLength(1);
+    expect(missingUpdatedAt[0]?.message).toContain("updatedAt");
+
+    // Artigo já publicado que alterou publishedAt falha
+    const changedPublishedAt = validatePostPublicationDates({
+      file: "content/posts/publicado.mdx",
+      current: {
+        draft: false,
+        publishedAt: "2026-12-31",
+        updatedAt: "2026-12-31",
+      },
+      previous: { draft: false, publishedAt: "2026-12-25" },
+      today: "2026-12-31",
+    });
+    expect(changedPublishedAt).toHaveLength(1);
+    expect(changedPublishedAt[0]?.message).toContain("publishedAt alterado");
+
+    // Artigo já publicado editado mantendo publishedAt e com updatedAt = hoje passa
+    expect(
+      validatePostPublicationDates({
+        file: "content/posts/publicado.mdx",
+        current: {
+          draft: false,
+          publishedAt: "2026-12-25",
+          updatedAt: "2026-12-31",
+        },
+        previous: { draft: false, publishedAt: "2026-12-25" },
+        today: "2026-12-31",
+      }),
+    ).toEqual([]);
   });
 });

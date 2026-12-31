@@ -24,8 +24,64 @@ export interface ScaffoldPathOptions {
   contentRootDir?: unknown;
 }
 
-function getTodayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+export function getLocalIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export interface PostDateSnapshot {
+  draft: boolean;
+  publishedAt: string;
+  updatedAt?: string;
+}
+
+export interface ValidatePostDatesInput {
+  file: string;
+  current: PostDateSnapshot;
+  previous: PostDateSnapshot | null;
+  today?: string;
+}
+
+export function validatePostPublicationDates(
+  input: ValidatePostDatesInput,
+): ContentValidationIssue[] {
+  const { file, current, previous } = input;
+  const today = input.today ?? getLocalIsoDate();
+
+  if (current.draft) {
+    return [];
+  }
+
+  const issues: ContentValidationIssue[] = [];
+  const isFirstPublish = previous === null || previous.draft;
+
+  if (isFirstPublish) {
+    if (current.publishedAt !== today) {
+      issues.push({
+        file,
+        message: `Primeira publicação detectada: publishedAt está "${current.publishedAt}", mas hoje é "${today}".`,
+      });
+    }
+    return issues;
+  }
+
+  if (current.publishedAt !== previous.publishedAt) {
+    issues.push({
+      file,
+      message: `Artigo já publicado teve publishedAt alterado ("${previous.publishedAt}" -> "${current.publishedAt}"); mantenha a data original e use updatedAt.`,
+    });
+  }
+
+  if (current.updatedAt !== today) {
+    issues.push({
+      file,
+      message: `Artigo já publicado foi editado: defina updatedAt como "${today}" (atual: ${current.updatedAt ?? "ausente"}).`,
+    });
+  }
+
+  return issues;
 }
 
 export function buildContentFileFromTemplate(
@@ -56,7 +112,7 @@ export function buildContentFileFromTemplate(
   }
 
   const rawTemplate = fs.readFileSync(templateFile, "utf-8");
-  const publishedAt = input.publishedAt ?? getTodayIsoDate();
+  const publishedAt = input.publishedAt ?? getLocalIsoDate();
   const formattedTags = `[${input.tags.map((t) => `"${t}"`).join(", ")}]`;
 
   const rendered = rawTemplate

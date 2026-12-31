@@ -163,9 +163,18 @@ flowchart LR
 # Visualizar ao vivo (incluindo drafts) em http://localhost:3000
 yarn dev
 
-# Validar frontmatters Zod, slugs duplicados, links /posts/... e imagens em public/
+# Validar frontmatters Zod, slugs duplicados, links /posts/..., imagens em public/ e datas de publicação
 yarn content:check
+
+# Caso precise ignorar a conferência de data de hoje intencionalmente (ex.: correção de typo)
+yarn content:check --skip-date-check
 ```
+
+> [!NOTE]
+> Localmente (fora do CI), `yarn content:check` compara os posts alterados com `origin/main`:
+> - **Primeira publicação** (arquivo novo ou saindo de `draft: true` para `false`): exige `publishedAt` igual à data de hoje.
+> - **Edição de artigo já publicado**: exige manter `publishedAt` original e atualizar `updatedAt` para a data de hoje.
+> - Rascunhos (`draft: true`) são ignorados nessa checagem.
 
 ---
 
